@@ -4,6 +4,12 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth import authenticate
 from .serializers import RegisterSerializer, LoginSerializer
+from rest_framework.viewsets import ModelViewSet
+from .permissions import IsModerator
+from .models import Product
+from .serializers import ProductSerializer
+from .models import Product, CustomUser
+from .serializers import ProductSerializer, RegisterSerializer, LoginSerializer
 
 # Регистрация
 class RegisterView(APIView):
@@ -25,3 +31,8 @@ class LoginView(APIView):
         if user:
             return Response({'message': 'Login successful'})
         return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
+
+class ProductViewSet(ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    permission_classes = [IsModerator]
