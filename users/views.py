@@ -3,13 +3,11 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth import authenticate
-from .serializers import RegisterSerializer, LoginSerializer
 from rest_framework.viewsets import ModelViewSet
 from .permissions import IsModerator
-from .models import Product
-from .serializers import ProductSerializer
 from .models import Product, CustomUser
-from .serializers import ProductSerializer, RegisterSerializer, LoginSerializer
+from ..common.serializers import ProductSerializer, RegisterSerializer, LoginSerializer
+from common.permissions import IsModerator
 
 # Регистрация
 class RegisterView(APIView):
@@ -36,3 +34,12 @@ class ProductViewSet(ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     permission_classes = [IsModerator]
+
+class ProductViewSet(ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+
+    def get_permissions(self):
+        if self.request.user.is_staff:
+            return [IsModerator()]
+        return super().get_permissions()
